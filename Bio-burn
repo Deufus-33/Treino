@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bio-Burner v3.0: Sistema de Otimização</title>
+    <style>
+        :root {
+            --primary: #2ecc71;
+            --secondary: #3498db;
+            --dark: #2c3e50;
+            --light: #ecf0f1;
+            --accent: #e67e22;
+            --danger: #e74c3c;
+        }
+
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background-color: var(--dark);
+            color: var(--light);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 650px;
+            background: #34495e;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+
+        header {
+            text-align: center;
+            border-bottom: 2px solid var(--primary);
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+        }
+
+        /* Stats & Level */
+        .stats-bar {
+            background: #1a252f;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+
+        .xp-container {
+            width: 100%;
+            background: #000;
+            height: 15px;
+            border-radius: 10px;
+            margin-top: 10px;
+            overflow: hidden;
+        }
+
+        #xp-progress {
+            width: 0%;
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            transition: width 0.5s ease;
+        }
+
+        /* Calculadora de Macros */
+        .macro-card {
+            background: #2c3e50;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            border: 1px solid var(--secondary);
+        }
+
+        .macro-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .macro-item {
+            background: #1a252f;
+            padding: 10px;
+            border-radius: 5px;
+            text-align: center;
+        }
+
+        input[type="number"] {
+            width: 80px;
+            padding: 5px;
+            border-radius: 5px;
+            border: none;
+            margin-right: 10px;
+        }
+
+        /* Missões */
+        .mission-card {
+            background: #2c3e50;
+            margin: 10px 0;
+            padding: 15px;
+            border-left: 5px solid var(--secondary);
+            border-radius: 5px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .mission-card.completed { border-left-color: var(--primary); opacity: 0.7; }
+
+        /* History Table */
+        .history-section {
+            margin-top: 30px;
+            background: #1a252f;
+            padding: 15px;
+            border-radius: 10px;
+        }
+
+        table { width: 100%; border-collapse: collapse; font-size: 0.85em; }
+        th { text-align: left; color: var(--secondary); padding: 8px; border-bottom: 1px solid #2c3e50; }
+        td { padding: 8px; border-bottom: 1px solid #2c3e50; }
+
+        .btn {
+            border: none; padding: 10px; border-radius: 5px; cursor: pointer; font-weight: bold;
+        }
+        .btn-calc { background: var(--secondary); color: white; }
+        .btn-reset { background: var(--accent); color: white; width: 100%; margin-top: 10px; }
+        
+        .highlight { color: var(--primary); font-weight: bold; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>BIO-BURNER v3.0</h1>
+        <p>Classe: <span id="status-text" class="highlight">O Motorista</span></p>
+    </header>
+
+    <div class="stats-bar">
+        <div style="display: flex; justify-content: space-between;">
+            <span>Nível: <b id="level-val" style="color:var(--secondary)">1</b></span>
+            <span>Total XP: <b id="xp-val" style="color:var(--secondary)">0</b></span>
+        </div>
+        <div class="xp-container">
+            <div id="xp-progress"></div>
+        </div>
+    </div>
+
+    <div class="macro-card">
+        <h3>⚙️ Especificações do Hardware</h3>
+        <div style="margin-bottom: 15px;">
+            <label>Seu Peso (kg): </label>
+            <input type="number" id="user-weight" placeholder="Ex: 80">
+            <button class="btn btn-calc" onclick="calculateMacros()">Otimizar</button>
+        </div>
+        <div class="macro-grid">
+            <div class="macro-item">
+                <small>💧 Meta de Água</small><br>
+                <span id="water-res" class="highlight">--</span> L/dia
+            </div>
+            <div class="macro-item">
+                <small>🥩 Meta Proteica</small><br>
+                <span id="prot-res" class="highlight">--</span> g/dia
+            </div>
+        </div>
+        <p style="font-size: 0.7em; margin-top: 10px; color: #95a5a6;">
+            *Cálculo: 35ml água/kg | 1.8g proteína/kg (Nível: O Mecânico).
+        </p>
+    </div>
+
+    <h3>🎯 Missões Diárias</h3>
+    <div class="mission-card">
+        <div><strong>M1: Gatekeeper</strong><br><small>Agachamento + Água (+10 XP)</small></div>
+        <input type="checkbox" onchange="updateXP(this, 10)">
+    </div>
+    <div class="mission-card">
+        <div><strong>M2: A Forja</strong><br><small>Treino Calistenia (+150 XP)</small></div>
+        <input type="checkbox" onchange="updateXP(this, 150)">
+    </div>
+    <div class="mission-card">
+        <div><strong>M3: Exaustão</strong><br><small>Respiração (+5 XP)</small></div>
+        <input type="checkbox" onchange="updateXP(this, 5)">
+    </div>
+
+    <button class="btn btn-reset" onclick="resetDay()">LIMPAR CHECKBOXES (Novo Dia)</button>
+
+    <div class="history-section">
+        <h3>📜 Log de Otimização</h3>
+        <table id="history-table">
+            <thead><tr><th>Data</th><th>XP</th><th>Status</th></tr></thead>
+            <tbody id="history-body"></tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+    let xp = parseInt(localStorage.getItem('bioXp')) || 0;
+    let history = JSON.parse(localStorage.getItem('bioHistory')) || [];
+    let weight = localStorage.getItem('bioWeight') || "";
+
+    function init() {
+        if(weight) {
+            document.getElementById('user-weight').value = weight;
+            calculateMacros();
+        }
+        calculateLevel();
+        renderHistory();
+    }
+
+    function calculateMacros() {
+        const w = document.getElementById('user-weight').value;
+        if(w > 0) {
+            weight = w;
+            localStorage.setItem('bioWeight', weight);
+            const water = (w * 35) / 1000;
+            const protein = w * 1.8;
+            document.getElementById('water-res').innerText = water.toFixed(2);
+            document.getElementById('prot-res').innerText = Math.round(protein);
+        }
+    }
+
+    function updateXP(checkbox, value) {
+        const today = new Date().toLocaleDateString('pt-BR');
+        checkbox.checked ? xp += value : xp -= value;
+        
+        // Atualiza histórico
+        let entry = history.find(h => h.date === today);
+        if (entry) { entry.dailyXp += (checkbox.checked ? value : -value); }
+        else { history.unshift({ date: today, dailyXp: value }); }
+        
+        if (history.length > 7) history.pop();
+        
+        save();
+        calculateLevel();
+        renderHistory();
+        if(checkbox.checked) checkbox.parentElement.classList.add('completed');
+        else checkbox.parentElement.classList.remove('completed');
+    }
+
+    function calculateLevel() {
+        const level = Math.floor(xp / 500) + 1;
+        const xpInLevel = xp % 500;
+        document.getElementById('xp-val').innerText = xp;
+        document.getElementById('level-val').innerText = level;
+        document.getElementById('xp-progress').style.width = (xpInLevel / 500) * 100 + '%';
+        
+        let status = "O Motorista";
+        if (level >= 2) status = "O Mecânico";
+        if (level >= 3) status = "A Usina";
+        document.getElementById('status-text').innerText = status;
+    }
+
+    function renderHistory() {
+        const body = document.getElementById('history-body');
+        body.innerHTML = '';
+        history.forEach(item => {
+            const row = body.insertRow();
+            row.innerHTML = `<td>${item.date}</td><td class="highlight">+${item.dailyXp}</td><td>${item.dailyXp >= 165 ? '⚡ OK' : '🛠...'}</td>`;
+        });
+    }
+
+    function save() {
+        localStorage.setItem('bioXp', xp);
+        localStorage.setItem('bioHistory', JSON.stringify(history));
+    }
+
+    function resetDay() {
+        document.querySelectorAll('input[type="checkbox"]').forEach(cb => {
+            cb.checked = false;
+            cb.parentElement.classList.remove('completed');
+        });
+    }
+
+    init();
+</script>
+</body>
+</html>
